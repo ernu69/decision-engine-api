@@ -66,6 +66,16 @@ def log_decision(score, decision, errors):
         log.write(
             f"{datetime.now()} | DECISION | SCORE={score} | DECYZJA={decision} | {errors}\n"
         )
+@app.route("/")
+def home():
+    return {
+        "service": "Decision Engine API",
+        "status": "running",
+        "version": "v1",
+        "endpoints": {
+            "decision": "POST /decision"
+        }
+    }
 
 @app.route("/decision", methods=["POST"])
 def decision_endpoint():
@@ -83,5 +93,6 @@ def decision_endpoint():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=10000)
+
 
 
