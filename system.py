@@ -90,9 +90,62 @@ def decision_endpoint():
         }), 400
 
     return jsonify(evaluate(payload))
+from flask import render_template_string
+
+@app.route("/panel")
+def panel():
+    return render_template_string("""
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Decision Engine – Test Panel</title>
+</head>
+<body style="font-family: Arial; max-width: 600px; margin: 40px auto;">
+    <h2>Decision Engine – Test Panel</h2>
+
+    <label>Country:</label><br>
+    <input id="country" value="Poland"><br><br>
+
+    <label>Fuel:</label><br>
+    <input id="fuel" value="PB95"><br><br>
+
+    <label>Price:</label><br>
+    <input id="price" type="number" step="0.01" value="6.45"><br><br>
+
+    <label>Date:</label><br>
+    <input id="date" type="date"><br><br>
+
+    <button onclick="send()">Sprawdź</button>
+
+    <pre id="result" style="margin-top:20px; background:#f4f4f4; padding:10px;"></pre>
+
+    <script>
+        function send() {
+            fetch("/decision", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    country: document.getElementById("country").value,
+                    fuel: document.getElementById("fuel").value,
+                    price: document.getElementById("price").value,
+                    date: document.getElementById("date").value
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById("result").textContent =
+                    JSON.stringify(data, null, 2);
+            });
+        }
+    </script>
+</body>
+</html>
+    """)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=10000)
+
 
 
 
